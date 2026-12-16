@@ -5,7 +5,7 @@ import cv2 as cv
 
 def get_frame_path(out_path, index):
     """ Sökväg till en sparad frame. För att spara och kontrollera"""
-    return Path(out_path) / f"frame_{index:06d}.png"
+    return Path(out_path) / f"frame_{index:06d}.png" # give the file the index name with 0s in front
 
 
 def check_frames_exist(out_path, indices):
@@ -86,3 +86,16 @@ def save_frames(frames, out_path="data/frames"):
         ok = cv.imwrite(str(file_path), frame) # write the img
         if not ok:
             raise IOError(f"Kan inte spara {file_path}")
+
+# liknar get_frames, men läser från mapp, inte videon själv
+def load_saved_frames(frames_dir, indices):
+    """Läs sparade frames från mapp. Return dict med index: bild"""
+    frames = {}
+    for index in indices:
+        file_path = get_frame_path(frames_dir, index)
+        image = cv.imread( str(file_path) )
+        if image is None:
+            raise IOError(f"Kan inte läsa {file_path}")
+        frames[index] = image
+
+    return frames
