@@ -3,6 +3,16 @@
 from pathlib import Path
 import cv2 as cv
 
+def get_frame_path(out_path, index):
+    """ Sökväg till en sparad frame. För att spara och kontrollera"""
+    return Path(out_path) / f"frame_{index:06d}.png"
+
+
+def check_frames_exist(out_path, indices):
+    """ True om alla givna frames redan sparats """
+    return all( get_frame_path(out_path, index).exists() for index in indices )
+
+
 def _open_video(video_path):
     """Öppnar videon och kontrollerar. Returnerar cv2-video."""
     # originalvideons sökväg
@@ -72,7 +82,7 @@ def save_frames(frames, out_path="data/frames"):
     out_path.mkdir(parents=True, exist_ok=True)
 
     for index, frame in frames.items():
-        file_path = out_path / f"frame_{index:06d}.png" # give the file the index name with 0s in front
+        file_path = get_frame_path(out_path, index) # give the file the index name with 0s in front
         ok = cv.imwrite(str(file_path), frame) # write the img
         if not ok:
             raise IOError(f"Kan inte spara {file_path}")
